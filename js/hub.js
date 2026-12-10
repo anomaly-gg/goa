@@ -40,6 +40,7 @@ function paintNight() {
   else if (r && r.status === 'pending') { pill = 'WAITING'; cls = 'pending'; sub = 'The owner has your request. You’ll see the answer here.'; btn = 'SEE REQUEST'; }
   else if (r && r.status === 'approved') { pill = 'APPROVED'; cls = 'approved'; sub = `You're on tonight's overnight list (${night.nightLabel}).`; btn = 'SEE DETAILS'; }
   else if (r && r.status === 'declined') { pill = 'DECLINED'; cls = 'declined'; sub = 'Not approved tonight. You can request again tomorrow.'; btn = 'SEE DETAILS'; }
+  else if (night && night.cleared) { pill = night.cleared.always ? 'VIP' : 'CLEARED'; cls = 'approved'; sub = 'No need to request. Log in at the cafe as usual.'; btn = 'OPEN'; }
   else if (open === false) { pill = 'CLOSED'; cls = 'cancelled'; sub = `Requests closed at ${closes}. You can request again from ${opens}.`; btn = 'SEE RULES'; }
   else if (night && !night.canRequest) { pill = ''; sub = "You've used tonight's requests. Try again tomorrow."; btn = 'OPEN'; }
   else sub = `By approval only. Request from home before ${closes}; the owner answers here.`;

@@ -27,6 +27,7 @@ export function attachCheck(input, line) {
     if (my !== seq || !r) return my === seq && paint('', '');
     if (r.found) {
       if (r.username !== u) input.value = r.username;               // fix capitals to the real spelling
+      if (r.cleared) return paint('ok', r.cleared.always ? '✓ Found · Overnight VIP, no need to add' : '✓ Found · already cleared tonight, no need to add');
       return paint('ok', '✓ Found');
     }
     if (r.suggestion) {

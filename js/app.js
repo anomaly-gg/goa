@@ -8,6 +8,7 @@ let token = localStorage.getItem(TOKEN_KEY) || '';
 let st = null;                       // last /api/me state
 let editingProfile = false;
 let pollTimer = null;
+let forFriend = false;               // an already-cleared customer chose "Request for a friend"
 
 const auth = () => ({ Authorization: 'Bearer ' + token });
 const views = ['#v-register', '#v-form', '#v-status', '#v-profile'];
@@ -40,6 +41,9 @@ function render() {
   const active = r && (r.status === 'pending' || r.status === 'approved' || r.status === 'declined');
   if (st.blocked) return status('block', 'Requests are off', 'Message the owner if you think this is a mistake.', null);
   if (active) return status(...statusText(r), r);
+  // Already cleared (the cafe server says so): nothing to ask for themselves. They can still ask for friends.
+  if (st.cleared && !forFriend) return status('check', st.cleared.always ? "You're Overnight VIP" : "You're cleared for overnight tonight",
+    'No need to request. Log in at the cafe as usual and play through the night.', null, { cls: 'approved', friend: st.canRequest });
   if (!st.open) return status('lock', 'Requests are closed for tonight', `Overnight requests close at ${st.closesAt}. You can request again from ${st.opensAt}.`, null);
   if (!st.canRequest) return status('moon', "You've used tonight's requests", 'Message the owner, or try again tomorrow.', null);
   showForm();
@@ -51,8 +55,9 @@ function statusText(r) {
   return ['x', 'Not approved tonight', 'You can request again tomorrow.'];
 }
 
-function status(icon, title, sub, r) {
-  const cls = r ? r.status : '';
+function status(icon, title, sub, r, opt = {}) {
+  const cls = opt.cls || (r ? r.status : '');
+  $('#s-friend').classList.toggle('hidden', !opt.friend);
   $('#v-status').className = 'card status ' + cls;
   $('#s-icon').innerHTML = ic(icon);
   $('#s-title').textContent = title;
@@ -86,7 +91,8 @@ function syncRows() {
 }
 function showForm() {
   $('#f-night').textContent = `For tonight, ${st.nightLabel}. Request before ${st.closesAt} — the owner gets it right away.`;
-  if (!$('#f-users').children.length) { $('#f-users').append(userRow(st.username)); }
+  if (!$('#f-users').children.length) { $('#f-users').append(userRow(forFriend ? '' : st.username)); }
+  $('#f-back').classList.toggle('hidden', !st.cleared);
   syncRows();
   show('#v-form');
 }
@@ -101,9 +107,12 @@ $('#f-request').onsubmit = async e => {
   await busy('#f-send', '#f-err', async () => {
     st = await call('/api/request', { method: 'POST', headers: auth(), body: { usernames } });
     $('#f-users').innerHTML = '';
+    forFriend = false;
     render();
   });
 };
+$('#s-friend').onclick = () => { forFriend = true; $('#f-users').innerHTML = ''; render(); };
+$('#f-back').onclick = () => { forFriend = false; $('#f-users').innerHTML = ''; $('#f-err').textContent = ''; render(); };
 
 $('#s-cancel').onclick = async () => {
   const approved = st.request && st.request.status === 'approved';
