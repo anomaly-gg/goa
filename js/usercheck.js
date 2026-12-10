@@ -1,6 +1,6 @@
 // Username check under a username box: "✓ Found" / "Did you mean <tap>?" / "Not found".
 // Owner decision 2026-11-05: check only, never autocomplete (see PLAN.md). The server enforces it too.
-import { call, esc } from './api.js';
+import { call, esc, ic } from './api.js';
 
 const cache = new Map();          // lowercased input -> result ({ found, username } | { found:false, suggestion })
 let enabled = true;               // server says off when no usernames are loaded
@@ -27,11 +27,11 @@ export function attachCheck(input, line) {
     if (my !== seq || !r) return my === seq && paint('', '');
     if (r.found) {
       if (r.username !== u) input.value = r.username;               // fix capitals to the real spelling
-      if (r.cleared) return paint('ok', r.cleared.always ? '✓ Found · Overnight VIP, no need to add' : '✓ Found · already cleared tonight, no need to add');
-      return paint('ok', '✓ Found');
+      if (r.cleared) return paint('ok', ic('check') + (r.cleared.always ? ' Found · Overnight VIP, no need to add' : ' Found · already cleared tonight, no need to add'));
+      return paint('ok', ic('check') + ' Found');
     }
     if (r.suggestion) {
-      paint('bad', `Not found. Did you mean <button type="button" class="sug">${esc(r.suggestion)}</button> ?`);
+      paint('bad', `Not found. Did you mean <button type="button" class="sug">${esc(r.suggestion)}</button>?`);
       line.querySelector('.sug').onclick = () => { input.value = r.suggestion; run(); };
       return;
     }

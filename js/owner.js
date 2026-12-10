@@ -2,7 +2,7 @@
 // G5 (GOA_PLAN.md): when the cafe server syncs (data.sync), Approve here also clears the usernames on the server by itself,
 // and each card shows what the server did. Without it (old server, feed off, shop internet down) the Copy buttons are
 // still how the usernames get into the kiosk Overnight tab.
-import { call, $, esc } from './api.js';
+import { call, $, esc, ic } from './api.js';
 import './pwa.js';
 
 const KEY = 'cr_owner_key';
@@ -86,22 +86,22 @@ function serverLine(r) {
   const s = r.server;
   if (r.status !== 'approved') return s && s.removed.length ? `<div class="srv">Pass removed on the cafe server: ${s.removed.map(esc).join(', ')}</div>` : '';
   if (!s) return data.sync ? '<div class="srv">Sending to the cafe server… (up to a minute)</div>' : '';
-  return (s.cleared.length ? `<div class="srv ok">✓ Cleared on the cafe server: ${s.cleared.map(esc).join(', ')}</div>` : '') +
-    s.skipped.map(k => `<div class="srv bad">⚠ Not cleared: <b>${esc(k.u)}</b>. ${esc(k.why)}</div>`).join('');
+  return (s.cleared.length ? `<div class="srv ok">${ic('check')}<span>Cleared on the cafe server: ${s.cleared.map(esc).join(', ')}</span></div>` : '') +
+    s.skipped.map(k => `<div class="srv bad">${ic('warn')}<span>Not cleared: <b>${esc(k.u)}</b>. ${esc(k.why)}</span></div>`).join('');
 }
 
 function card(r) {
   const isToday = data.night === today;
   const users = r.usernames.map(u => {
     const bad = (r.unknown || []).includes(u);
-    return `<div class="user${bad ? ' unknown' : ''}"><span>${esc(u)}${bad ? '<span class="warn">⚠ not on your username list</span>' : ''}</span><button data-copy="${esc(u)}">Copy</button></div>`;
+    return `<div class="user${bad ? ' unknown' : ''}"><span>${esc(u)}${bad ? `<span class="warn">${ic('warn')}not on your username list</span>` : ''}</span><button data-copy="${esc(u)}">Copy</button></div>`;
   }).join('');
   const draft = notes[r.id] ?? r.note ?? '';
   let acts = '';
   if (isToday && r.status === 'pending') {
     acts = `
       <div class="notes">${NOTE_PRESETS.map(n => `<button data-note="${r.id}" data-text="${esc(n)}" class="${draft === n ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>
-      <input class="small" data-notein="${r.id}" maxlength="120" placeholder="note to them (optional)" value="${esc(draft)}" style="margin-top:8px;padding:10px 12px;font-size:15px">
+      <input class="notein" data-notein="${r.id}" maxlength="120" placeholder="Note to them (optional)" value="${esc(draft)}">
       <div class="acts">
         <button class="btn-bad" data-decide="${r.id}" data-s="declined">Decline</button>
         <button class="btn-ok" data-decide="${r.id}" data-s="approved">Approve</button>
@@ -119,7 +119,7 @@ function card(r) {
       <span class="pill ${r.status}">${r.status.toUpperCase()}</span>
     </div>
     <div class="time">${ago(r.created)} · ${r.usernames.length} PC${r.usernames.length > 1 ? 's' : ''}${r.blocked ? ' · <span style="color:var(--bad)">phone blocked</span>' : ''}</div>
-    ${r.note && r.status !== 'pending' ? `<div class="note small">💬 ${esc(r.note)}</div>` : ''}
+    ${r.note && r.status !== 'pending' ? `<div class="note small">${ic('chat')}<span>${esc(r.note)}</span></div>` : ''}
     <div class="users">${users}</div>
     ${serverLine(r)}
     ${acts}
@@ -164,7 +164,7 @@ async function copy(text, btn) {
     const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select();
     document.execCommand('copy'); t.remove();
   }
-  btn.textContent = 'Copied ✓'; btn.classList.add('done');
+  btn.textContent = 'Copied'; btn.classList.add('done');
   setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1500);
 }
 

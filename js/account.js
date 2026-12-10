@@ -70,7 +70,7 @@ function armed(btn, label, idle, ms = 5000) {
   setTimeout(() => { if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = idle; } }, ms);
   return false;
 }
-const NOTME_IDLE = 'THIS ISN’T ME';
+const NOTME_IDLE = 'This isn’t me';
 
 function render() {
   if (!acc) return;
@@ -133,7 +133,7 @@ function paintHome() {
 
 $('#a-notme').onclick = async () => {
   const b = $('#a-notme');
-  if (!armed(b, `TAP AGAIN: LOG ${acc.status.pc} OUT + LOCK MY ACCOUNT`, NOTME_IDLE)) return;
+  if (!armed(b, `Tap again: log ${acc.status.pc} out and lock my account`, NOTME_IDLE)) return;
   b.disabled = true;
   try { acc = await call('/api/account/notme', { method: 'POST', headers: auth(), body: {} }); render(); }
   catch (e) { $('#a-gerr').textContent = e.message; }

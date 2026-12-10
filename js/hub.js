@@ -35,14 +35,14 @@ function paintNight() {
   const open = night ? night.open : home?.overnight.open;
   const closes = night?.closesAt || home?.overnight.closesAt || '10 PM';
   const opens = night?.opensAt || home?.overnight.opensAt || '6 AM';
-  let pill = '', cls = '', sub, btn = 'REQUEST OVERNIGHT';
-  if (night && night.blocked) { pill = 'OFF'; cls = 'declined'; sub = 'Overnight requests are off for you. Message the owner.'; btn = 'OPEN'; }
-  else if (r && r.status === 'pending') { pill = 'WAITING'; cls = 'pending'; sub = 'The owner has your request. You’ll see the answer here.'; btn = 'SEE REQUEST'; }
-  else if (r && r.status === 'approved') { pill = 'APPROVED'; cls = 'approved'; sub = `You're on tonight's overnight list (${night.nightLabel}).`; btn = 'SEE DETAILS'; }
-  else if (r && r.status === 'declined') { pill = 'DECLINED'; cls = 'declined'; sub = 'Not approved tonight. You can request again tomorrow.'; btn = 'SEE DETAILS'; }
-  else if (night && night.cleared) { pill = night.cleared.always ? 'VIP' : 'CLEARED'; cls = 'approved'; sub = 'No need to request. Log in at the cafe as usual.'; btn = 'OPEN'; }
-  else if (open === false) { pill = 'CLOSED'; cls = 'cancelled'; sub = `Requests closed at ${closes}. You can request again from ${opens}.`; btn = 'SEE RULES'; }
-  else if (night && !night.canRequest) { pill = ''; sub = "You've used tonight's requests. Try again tomorrow."; btn = 'OPEN'; }
+  let pill = '', cls = '', sub, btn = 'Request overnight';
+  if (night && night.blocked) { pill = 'OFF'; cls = 'declined'; sub = 'Overnight requests are off for you. Message the owner.'; btn = 'Open'; }
+  else if (r && r.status === 'pending') { pill = 'WAITING'; cls = 'pending'; sub = 'The owner has your request. You’ll see the answer here.'; btn = 'See request'; }
+  else if (r && r.status === 'approved') { pill = 'APPROVED'; cls = 'approved'; sub = `You're on tonight's overnight list (${night.nightLabel}).`; btn = 'See details'; }
+  else if (r && r.status === 'declined') { pill = 'DECLINED'; cls = 'declined'; sub = 'Not approved tonight. You can request again tomorrow.'; btn = 'See details'; }
+  else if (night && night.cleared) { pill = night.cleared.always ? 'VIP' : 'CLEARED'; cls = 'approved'; sub = 'No need to request. Log in at the cafe as usual.'; btn = 'Open'; }
+  else if (open === false) { pill = 'CLOSED'; cls = 'cancelled'; sub = `Requests closed at ${closes}. You can request again from ${opens}.`; btn = 'See rules'; }
+  else if (night && !night.canRequest) { pill = ''; sub = "You've used tonight's requests. Try again tomorrow."; btn = 'Open'; }
   else sub = `By approval only. Request from home before ${closes}; the owner answers here.`;
   if (!nightSeen && !home) sub = '';
   $('#h-night-pill').className = 'pill ' + cls;
@@ -129,6 +129,9 @@ function paintLive() {
   }
   paintGames();
 }
+// Category names as the seats show them (the cafe server sends them lowercase): LAN, Online, Apps.
+const CAT = { lan: 'LAN', online: 'Online', app: 'Apps', apps: 'Apps', offline: 'Offline' };
+const catLabel = c => CAT[String(c).toLowerCase()] || String(c).charAt(0).toUpperCase() + String(c).slice(1);
 function paintGames() {
   const all = home?.games || [];
   $('#c-games').classList.toggle('hidden', !all.length);
@@ -138,7 +141,7 @@ function paintGames() {
   const by = {};
   for (const g of list) (by[g.category] = by[g.category] || []).push(g.name);
   $('#c-games-list').innerHTML = list.length
-    ? Object.keys(by).sort((a, b) => (/^apps?$/i.test(a) - /^apps?$/i.test(b)) || a.localeCompare(b)).map(c => `<div class="gcat">${esc(c)}</div><div class="gl">${by[c].map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div>`).join('')
+    ? Object.keys(by).sort((a, b) => (/^apps?$/i.test(a) - /^apps?$/i.test(b)) || a.localeCompare(b)).map(c => `<div class="gcat">${esc(catLabel(c))}</div><div class="gl">${by[c].map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div>`).join('')
     : `<div class="empty" style="padding:14px">No game called "${esc(q)}". Ask at the counter.</div>`;
 }
 $('#c-games-q').addEventListener('input', paintGames);

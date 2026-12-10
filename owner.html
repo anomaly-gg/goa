@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cafe-reserve.xpropics.workers.dev http://localhost:8787; connect-src 'self' https://cafe-reserve.xpropics.workers.dev http://localhost:8787; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d0f14">
+<meta name="theme-color" content="#0b0b0d">
 <meta name="robots" content="noindex">
 <title>Owner · NETPIX Goa</title>
 <link rel="manifest" href="owner.webmanifest">
@@ -26,17 +26,15 @@
     <form id="f-key">
       <input id="k-in" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="owner key">
       <div class="err" id="k-err"></div>
-      <button class="btn-main" type="submit">UNLOCK</button>
+      <button class="btn-main" type="submit">Unlock</button>
     </form>
   </section>
 
   <section id="v-list" class="hidden">
-    <div class="card" style="padding:12px 14px">
-      <div class="row" style="justify-content:space-between">
-        <button class="btn-ghost" id="n-prev" aria-label="Previous night">◀</button>
-        <div style="text-align:center"><div id="n-label" style="font-weight:800"></div><div class="dim small" id="n-sub"></div></div>
-        <button class="btn-ghost" id="n-next" aria-label="Next night">▶</button>
-      </div>
+    <div class="card nightbar">
+      <button class="btn-ghost prev" id="n-prev" aria-label="Previous night"><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#chev"/></svg></button>
+      <div style="text-align:center"><div id="n-label"></div><div class="dim small" id="n-sub"></div></div>
+      <button class="btn-ghost" id="n-next" aria-label="Next night"><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#chev"/></svg></button>
     </div>
     <div class="tabs">
       <button data-tab="pending" class="on">Waiting <span id="c-pending"></span></button>
@@ -46,7 +44,7 @@
     <div id="list"></div>
 
     <details class="card" id="add-card">
-      <summary style="cursor:pointer;font-weight:700"><span class="hico"><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#plus"/></svg></span>Add someone yourself</summary>
+      <summary><span class="hico"><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#plus"/></svg></span>Add someone yourself</summary>
       <p class="dim">For people with no phone. Goes straight to Approved for tonight.</p>
       <form id="f-add">
         <label for="a-name">Name</label>
@@ -54,12 +52,12 @@
         <label for="a-users">Cafe usernames</label>
         <input id="a-users" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="separate with commas">
         <div class="err" id="a-err"></div>
-        <button class="btn-main" type="submit">ADD AS APPROVED</button>
+        <button class="btn-main" type="submit">Add as approved</button>
       </form>
     </details>
 
     <details class="card" id="info-card">
-      <summary style="cursor:pointer;font-weight:700"><span class="hico"><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#store"/></svg></span>Cafe info <span class="dim small">(shows in the app)</span></summary>
+      <summary><span class="hico"><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#store"/></svg></span>Cafe info <span class="dim small">(shows in the app)</span></summary>
       <p class="dim">What customers see on the app's Home and Cafe tabs. Leave a box empty to hide it.</p>
       <form id="f-info">
         <label for="i-rates">Rates <span class="small">(one per line, like ₱15 = 1 hour)</span></label>
@@ -74,20 +72,20 @@
         <label for="i-fb">Facebook page link</label>
         <input id="i-fb" maxlength="400" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="facebook.com/yourpage">
         <div class="err" id="i-err"></div>
-        <button class="btn-main" type="submit">SAVE CAFE INFO</button>
+        <button class="btn-main" type="submit">Save cafe info</button>
         <div class="hint" style="text-align:center"><a href="./#cafe" target="_blank" rel="noopener" style="color:var(--dim)">See it in the app</a></div>
       </form>
     </details>
 
     <details class="card" id="names-card">
-      <summary style="cursor:pointer;font-weight:700"><span class="hico"><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#user"/></svg></span>Cafe usernames <span class="dim small" id="u-count"></span></summary>
+      <summary><span class="hico"><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#user"/></svg></span>Cafe usernames <span class="dim small" id="u-count"></span></summary>
       <p class="dim" id="u-manual">Customers can only request with a username on this list. When you make a new account at the counter, add it here.</p>
       <p class="dim hidden" id="u-sync" style="color:var(--ok)"></p>
       <form id="f-uadd">
         <label for="u-add">Add new username(s)</label>
         <input id="u-add" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="separate with commas">
         <div class="err" id="u-err"></div>
-        <button class="btn-main" type="submit">ADD USERNAME</button>
+        <button class="btn-main" type="submit">Add username</button>
       </form>
       <label for="u-q">Search the list</label>
       <input id="u-q" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="type part of a username">

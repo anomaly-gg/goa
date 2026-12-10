@@ -64,7 +64,7 @@ function status(icon, title, sub, r, opt = {}) {
   $('#s-sub').textContent = sub;
   const note = r && r.note;
   $('#s-note').classList.toggle('hidden', !note);
-  $('#s-note').textContent = note ? '💬 ' + note : '';
+  $('#s-note').innerHTML = note ? ic('chat') + `<span>${esc(note)}</span>` : '';
   $('#s-users').innerHTML = r ? r.usernames.map(u => `<span class="chip">${esc(u)}</span>`).join('') : '';
   $('#s-cancel').classList.toggle('hidden', !(r && (r.status === 'pending' || r.status === 'approved')));
   show('#v-status');
@@ -75,7 +75,7 @@ function userRow(value = '') {
   const wrap = document.createElement('div');
   wrap.style.marginBottom = '8px';
   wrap.innerHTML = `<div class="row"><input class="u" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" placeholder="friend's cafe username">
-                   <button type="button" class="x" aria-label="Remove">✕</button></div><div class="ucheck"></div>`;
+                   <button type="button" class="x" aria-label="Remove">${ic('x')}</button></div><div class="ucheck"></div>`;
   wrap.querySelector('input').value = value;
   wrap.querySelector('.x').onclick = () => { wrap.remove(); syncRows(); };
   attachCheck(wrap.querySelector('input'), wrap.querySelector('.ucheck'));
@@ -87,7 +87,7 @@ function syncRows() {
   const max = (st && st.maxUsers) || 4;                       // the limit comes from the app server (/api/me)
   $('#f-add').classList.toggle('hidden', rows.length >= max);
   $('#f-max').textContent = rows.length >= max ? `That's the most for one request (${max} PCs). A bigger group can message the owner.` : `Up to ${max} PCs per request.`;
-  $('#f-send').textContent = rows.length > 1 ? `REQUEST OVERNIGHT (${rows.length} PCs)` : 'REQUEST OVERNIGHT';
+  $('#f-send').textContent = rows.length > 1 ? `Request overnight (${rows.length} PCs)` : 'Request overnight';
 }
 function showForm() {
   $('#f-night').textContent = `For tonight, ${st.nightLabel}. Request before ${st.closesAt} — the owner gets it right away.`;

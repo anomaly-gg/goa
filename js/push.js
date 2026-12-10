@@ -2,7 +2,7 @@
 // Drives every [data-push-btn] / [data-push-text] / [data-push-card] on the page, so the Account tab card and the
 // "Notify me" link on a pending overnight request are the same switch. The push itself carries no text; sw.js
 // collects the message from the app server when it arrives.
-import { call } from './api.js';
+import { call, ic } from './api.js';
 
 const tok = () => { try { return localStorage.getItem('cr_token') || ''; } catch { return ''; } };
 const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -11,7 +11,7 @@ const installed = () => matchMedia('(display-mode: standalone)').matches || navi
 let state = 'no-token', note = '';
 
 const TEXT = {
-  on: '🔔 On. This phone gets an alert when your account logs in on a PC, and when the owner answers your overnight request.',
+  on: 'On. This phone gets an alert when your account logs in on a PC, and when the owner answers your overnight request.',
   off: 'Get an alert on this phone when your account logs in on a PC, and when the owner answers your overnight request.',
   blocked: 'Alerts are blocked for this app. Allow notifications for it in your browser settings, then come back.',
   unsupported: 'This browser can’t show alerts. Open the app in Chrome.',
@@ -44,7 +44,8 @@ function paint() {
   for (const b of document.querySelectorAll('[data-push-btn]')) {
     const compact = 'compact' in b.dataset;
     b.classList.toggle('hidden', !(state === 'off' || (state === 'on' && !compact)));
-    b.textContent = state === 'on' ? 'Turn off alerts' : compact ? '🔔 Notify me when the owner answers' : 'TURN ON ALERTS';
+    if (state === 'off' && compact) b.innerHTML = ic('bell') + 'Notify me when the owner answers';
+    else b.textContent = state === 'on' ? 'Turn off alerts' : 'Turn on alerts';
   }
 }
 
