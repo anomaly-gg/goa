@@ -1,46 +1,48 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="app">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cafe-reserve.xpropics.workers.dev http://localhost:8787; connect-src 'self' https://cafe-reserve.xpropics.workers.dev http://localhost:8787; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0b0d">
+<meta name="theme-color" content="#1f090e">
 <title>NETPIX Goa</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="NETPIX">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/home.css">
 </head>
 <body>
-<main>
-  <header class="brand">
+<header class="hero" id="hero">
+  <div class="bar">
     <img class="logo" src="icons/wordmark.png" alt="NETPIX Gaming Hub" width="960" height="326">
-    <div class="sub"><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#pin"/></svg>Goa</div>
-  </header>
-
-  <!-- ================= HOME ================= -->
+    <nav class="tabbar" id="tabbar" aria-label="Main">
+      <a href="#" data-tab="home"><span><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#home"/></svg></span>Home</a>
+      <a href="#overnight" data-tab="overnight"><span><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#moon"/></svg></span>Overnight</a>
+      <a href="#account" data-tab="account"><span><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#user"/></svg></span>Account</a>
+      <a href="#cafe" data-tab="cafe"><span><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#store"/></svg></span>Cafe</a>
+    </nav>
+    <a class="dir hidden" id="h-map" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#pin"/></svg>Directions</a>
+  </div>
+  <!-- Home only: live from the cafe server (js/home.js) -->
+  <div class="top" id="h-top">
+    <div class="say"><h1 id="h-head">Checking the PCs</h1><p id="h-sub"></p></div>
+    <ul class="room hidden" id="h-seats" aria-label="PCs in the shop"></ul>
+  </div>
+</header>
+<main>
+  <!-- ================= HOME (js/home.js) ================= -->
   <div id="t-home" class="tab">
-    <!-- live from the cafe server (G2, server/CloudBridge.cs); hidden when the server hasn't checked in for 10 min -->
-    <section class="card live hidden" id="h-seats">
-      <div class="live-top"><span class="dot"></span>LIVE</div>
-      <div class="live-n"><b id="h-free"></b><span id="h-of"></span></div>
-      <div class="meter"><i id="h-meter"></i></div>
-      <p class="dim" id="h-seats-sub"></p>
-    </section>
-    <a class="card acctline hidden" id="h-acct" href="#account"><span id="h-acct-icon" class="sdot"></span><span id="h-acct-text"></span><span class="chev"><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#chev"/></svg></span></a>
-    <section class="card mini" id="h-night">
-      <div class="mini-top"><h2><span class="hico"><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#moon"/></svg></span>Overnight tonight</h2><span class="pill" id="h-night-pill"></span></div>
-      <p class="dim" id="h-night-sub"></p>
-      <a class="btn-main as-btn" href="#overnight" id="h-night-btn">Request overnight</a>
-    </section>
-    <section class="card hidden" id="h-rates">
-      <div class="mini-top"><h2><span class="hico"><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#cash"/></svg></span>Rates</h2><a class="link" href="#cafe">More info</a></div>
-      <div class="rates" id="h-rates-list"></div>
-      <p class="dim hoursline hidden" id="h-hours"></p>
-    </section>
-    <div class="quick hidden" id="h-quick"></div>
-    <div id="h-news"></div>
+    <div class="bands">
+    <a class="acctline hidden" id="h-acct" href="#account"><span id="h-acct-icon" class="sdot"></span><span id="h-acct-text"></span><span class="chev"><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#chev"/></svg></span></a>
+    <section class="night hidden" id="h-night"><div><h2 id="h-night-title"></h2><p id="h-night-sub"></p></div><a href="#overnight" id="h-night-btn"></a></section>
+    </div>
+    <section class="prices hidden" id="h-rates"><h2>Prices</h2><dl id="h-rates-list"></dl><p class="hidden" id="h-hours"></p>
+      <a class="hidden" id="h-msg" target="_blank" rel="noopener">Message us on Facebook</a></section>
+    <section class="games hidden" id="h-games"><h2>Games you can play here</h2><ul id="h-covers"></ul>
+      <details id="h-more"><summary id="h-more-n"></summary><p id="h-more-list"></p></details></section>
+    <section class="news hidden" id="h-news"><h2>News from the shop</h2><div id="h-news-list"></div></section>
   </div>
 
   <!-- ================= OVERNIGHT (the original app, unchanged) ================= -->
@@ -189,12 +191,6 @@
   </div>
   <div class="foot"><button class="link hidden" id="install"><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#download"/></svg>Add NETPIX to your home screen</button></div>
 </main>
-<nav class="tabbar" id="tabbar">
-  <a href="#" data-tab="home"><span><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#home"/></svg></span>Home</a>
-  <a href="#overnight" data-tab="overnight"><span><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#moon"/></svg></span>Overnight</a>
-  <a href="#account" data-tab="account"><span><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#user"/></svg></span>Account</a>
-  <a href="#cafe" data-tab="cafe"><span><svg class="ic" aria-hidden="true"><use href="icons/sprite.svg#store"/></svg></span>Cafe</a>
-</nav>
 <script type="module" src="js/app.js"></script>
 <script type="module" src="js/hub.js"></script>
 <script type="module" src="js/account.js"></script>
